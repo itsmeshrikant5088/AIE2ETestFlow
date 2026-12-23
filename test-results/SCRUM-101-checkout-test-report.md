@@ -1,166 +1,99 @@
 # SCRUM-101 Checkout Test Execution Report
 
 **Application:** [SauceDemo](https://www.saucedemo.com)  
-**Original execution date:** 2026-12-23  
+**Execution date:** 2026-12-24  
 **Automation:** Playwright 1.66.1  
-**Original browsers:** Chromium, Firefox, WebKit  
-**Current configuration:** Chromium only; Allure reporting
+**Browser/project:** Chromium only  
+**Result:** **FAIL — 10 passed, 4 failed**
 
-## Latest Chromium-only run
+## Executive summary
 
-The final rerun executed all 14 checkout tests in Chromium: **10 passed and 4 failed**. The remaining failures are reproducible application behavior gaps: the cart total is missing, an empty cart can proceed to the overview, invalid characters are accepted, and Cancel from the overview returns to Products.
+All 14 checkout scenarios were executed in Chromium. Four failures reproduce checkout behavior gaps; these were kept as failures and are detailed below. The Chromium-only run generated the color-coded Allure report at `allure-report/index.html`.
 
-The initial rerun had 9 passed and 5 failed. The additional failure asserted that browser Back must retain checkout form values, although the plan only required observing whether those values were retained. Manual and automated checks confirmed that the fields clear while the cart remains intact. The test was corrected to assert Back/Forward navigation and cart preservation; the targeted test passed. Field clearing is recorded as an observation, not an acceptance-criteria failure.
-
-The requested healer agent could not start because its configured model is unsupported in this environment. Direct failure triage confirmed the four remaining failures are product behavior; their assertions were not weakened. The final run generated the Allure HTML report at `allure-report/index.html`; generated report and Playwright output are local and excluded from Git.
-
-## 1. Executive summary
-
-The original 14 planned scenarios were explored manually and automated in all three configured browsers (42 automated executions). The checkout happy path, order confirmation, required-field messages in Chromium and Firefox, and mobile layout worked. The workflow is **FAIL** against the story because multiple acceptance criteria and business rules are not met.
-
-| Measure | Original cross-browser result |
+| Measure | Chromium |
 | --- | ---: |
 | Planned scenarios | 14 |
-| Manual scenarios explored | 14 |
-| Automated executions | 42 |
-| Automated passed | 29 |
-| Automated failed | 13 |
-| Skipped / flaky | 0 / 0 |
+| Manual scenarios checked | 14 |
+| Automated tests | 14 |
+| Passed | 10 |
+| Failed | 4 |
+| Skipped | 0 |
 
-The planner and healer agents could not start because their configured models are unsupported in this environment. The `playwright-test` MCP server also could not start because `npx` was not available to that server process. The existing 14-test suite was reused; execution and failure analysis were completed directly with the available browser and Playwright tools. No application failures were hidden by weakening assertions.
-
-## 2. Manual exploratory results
+## Manual exploratory results
 
 | Scenario | Result | Observation |
 | --- | --- | --- |
-| Cart item review and checkout entry | Fail | Item descriptions, quantities, prices, Continue Shopping, and Checkout were present. No cart-level subtotal or total was displayed. |
-| Continue shopping | Pass | Returned to Products and preserved the cart. |
-| First name required | Pass in Chromium | Empty submission displayed `Error: First Name is required`. |
-| Last name required | Pass in Chromium | With only First Name populated, the page displayed `Error: Last Name is required`. |
-| Zip/postal code required | Pass in Chromium | With both names populated, the page displayed `Error: Postal Code is required`. |
-| Valid order overview | Pass | The two-item example displayed payment/shipping details, item total $39.98, tax $3.20, and total $43.18. |
-| Invalid special characters | Fail | First Name `!@#123` and Zip/Postal Code `!!!` were accepted and opened the overview. |
-| Cancel from information | Pass | Returned to the cart with its items preserved. |
-| Cancel from overview | Fail | Returned to Products instead of the cart; the cart items remained. |
-| Empty cart checkout | Fail | Checkout proceeded to an overview with $0.00 totals and an enabled Finish button. The exploratory run canceled without placing an empty order. |
-| Finish and Back Home | Pass | Confirmation appeared; the cart was empty on confirmation and after returning home. |
-| Logged-out direct checkout | Pass | Direct navigation returned to the login page with an authentication error. |
-| Browser Back/Forward | Pass for navigation/cart; observation recorded | Back returned to the information form and Forward restored the overview with cart contents intact. Checkout fields were blank after Back in both the interactive browser and Chromium automation. Field retention is not an acceptance criterion. |
-| Mobile checkout | Pass | At 390 × 844, the one-item overview had no horizontal overflow and both Cancel and Finish were visible. |
+| Cart item review | Fail | Cart shows item details and prices but no calculated total. |
+| Continue Shopping | Pass | Returned to Products and preserved the cart. |
+| First name required | Pass | Empty submission showed `Error: First Name is required`. |
+| Last name required | Pass | Supplying only First Name showed `Error: Last Name is required`. |
+| Postal code required | Pass | Supplying both names without a postal code showed `Error: Postal Code is required`. |
+| Valid order overview | Pass | Two-item overview showed item total $39.98, tax $3.20, total $43.18, payment and shipping information. |
+| Invalid special characters | Fail | First Name `!@#123` and postal code `!!!` were accepted. |
+| Cancel from checkout information | Pass | Returned to the cart with its item intact. |
+| Cancel from overview | Fail | Returned to Products instead of the cart; cart contents remained. |
+| Empty cart checkout | Fail | Checkout proceeded to an overview with $0.00 totals and an enabled Finish button. No empty order was submitted. |
+| Finish and Back Home | Pass | Confirmation appeared and the cart was empty afterward. |
+| Logged-out direct checkout | Pass | Direct checkout navigation returned to the login page. |
+| Browser Back/Forward | Pass for navigation/cart | Back returned to checkout information; Forward restored the overview and cart. Form fields cleared after Back; field retention is not an acceptance criterion. |
+| Mobile checkout | Pass | At 390 × 844, the overview had no horizontal overflow; Cancel and Finish were visible. |
 
-During this rerun, Continue Shopping returned to Products and preserved the cart, and Cancel from checkout information returned to the cart with its item intact.
+## Automated results
 
-Some browser-console requests returned HTTP 401 during exploration. Product images and checkout interactions remained usable; the source and impact of those requests were not determined.
+The configured test command runs the 14 checkout tests in Chromium and generates the Allure report even when tests fail.
 
-## 3. Automated test results
-
-Test files are in `tests/saucedemo-checkout/`. Each test uses an isolated Playwright page and stable role-based locators where available. The current default command runs these 14 checkout scenarios in Chromium only.
-
-### Current rerun and one-time healing attempt
-
-The initial rerun had **9 passed and 5 failed**. Four failures exposed application behavior gaps; the fifth came from the browser-history test requiring form values to persist, although the plan says to observe whether they persist. The healer agent failed to start because its configured model is unsupported. Direct review confirmed that the form fields clear but the cart remains intact. The assertion was narrowed to navigation and cart preservation, without asserting that cleared values should be retained; the targeted test passed. The final full run had **10 passed and 4 failed**. The four remaining failures are unchanged product defects.
-
-The earlier baseline run had 9 passed and 5 failed, including a missing helper import in the authentication test; that import was corrected and the authentication test passed in a targeted run. That historical setup issue is not present in the current rerun.
-
-The original complete matrix ran all 14 tests in Chromium, Firefox, and WebKit: **29 passed, 13 failed, 0 flaky**. Failure cases were re-run to confirm the WebKit required-name and Firefox Back-navigation observations. A follow-up review also prompted the empty-cart test to accept either an early block or a block before the overview; the application still advanced to the overview in all three browsers.
-
-### Original suite totals
-
-| Suite | Passed | Failed | Main failure |
+| Run | Passed | Failed | Notes |
 | --- | ---: | ---: | --- |
-| Cart review | 6 | 6 | Cart total absent; empty-cart checkout allowed |
-| Checkout information validation | 11 | 4 | Invalid characters accepted; WebKit required-name behavior |
-| Order overview and completion | 12 | 3 | Overview Cancel destination in Chromium and Firefox |
-| **Total** | **29** | **13** | |
+| Initial Chromium run | 9 | 5 | Four product issues plus a browser-history assertion beyond the documented requirement. |
+| Targeted browser-history check | 1 | 0 | Verified Back/Forward navigation and cart preservation. |
+| Final Chromium run | **10** | **4** | Browser-history assertion now matches the plan; four product failures remain. |
 
-### Original browser totals
+The browser-history test initially required checkout fields to be retained. The test plan only requires observing field state and checking that navigation/cart contents are preserved. Since Chromium manual and automated checks showed the fields clear while the cart remains, the test now verifies navigation and cart preservation; field clearing remains documented as an observation.
 
-| Project | Passed | Failed |
-| --- | ---: | ---: |
-| Chromium | 10 | 4 |
-| Firefox | 9 | 5 |
-| WebKit | 10 | 4 |
+The requested healer agent could not start because its configured model is unsupported. Failure triage was completed directly. No assertions for the four product issues were weakened. The planner and Playwright MCP server were also unavailable in this environment; the existing test plan and suite were used.
 
-The required Last Name and Postal Code validations, valid overview totals, confirmation/cart clearing, information-page cancellation, authentication redirect, and mobile layout passed across the original configured projects. The WebKit empty-first-name test instead returned to Products rather than showing the required-field error. Firefox also lost checkout form values when navigating Back from the overview. The overview Cancel test returned to Products in Chromium and Firefox; WebKit returned to the cart.
+## Defects
 
-Screenshots from the original run are preserved locally under `test-evidence/saucedemo-checkout/`. They are not present in the destination repository.
+### QA-01 — Cart total is missing
 
-## 4. Defects log
+- **Severity:** Medium; **acceptance criterion:** AC1
+- **Steps:** Add the Backpack and Bike Light, then open the cart.
+- **Expected:** The cart displays the calculated total of $39.98.
+- **Actual:** Item details, quantities, and prices are shown, but no subtotal or total appears.
+- **Evidence:** `test-evidence/saucedemo-checkout/cart-review.png`
 
-These QA identifiers are local report identifiers; no issue tracker entries were created.
+### QA-02 — Invalid checkout values are accepted
 
-### QA-01 — Cart does not display a calculated total
-
-- **Severity:** Medium
-- **Acceptance criterion:** AC1
-- **Steps:** Log in, add the Backpack and Bike Light, and open the cart.
-- **Expected:** The cart shows a calculated total of $39.98.
-- **Actual:** Product details, quantities, and prices are shown, but no subtotal or total is present.
-- **Browsers:** Chromium, Firefox, WebKit.
-- **Evidence (local):** `test-evidence/saucedemo-checkout/cart-review.png`
-
-### QA-02 — Invalid checkout characters are accepted
-
-- **Severity:** Medium
-- **Acceptance criterion:** AC5
-- **Steps:** On checkout information, enter First Name `!@#123`, Last Name `Tester`, Zip/Postal Code `!!!`, then choose Continue.
-- **Expected:** A validation error is shown and checkout remains on the information page.
+- **Severity:** Medium; **acceptance criterion:** AC5
+- **Steps:** Enter First Name `!@#123`, Last Name `Tester`, postal code `!!!`, then choose Continue.
+- **Expected:** Validation prevents checkout from advancing.
 - **Actual:** Checkout advances to the overview without an error.
-- **Browsers:** Chromium, Firefox, WebKit.
-- **Evidence (local):** `test-evidence/saucedemo-checkout/invalid-checkout-data.png`
+- **Evidence:** `test-evidence/saucedemo-checkout/invalid-checkout-data.png`
 
-### QA-03 — Empty cart can proceed to an order overview
+### QA-03 — Empty cart can proceed to checkout
 
-- **Severity:** High
-- **Business rule:** Cart cannot be empty when proceeding to checkout.
-- **Steps:** With an empty cart, choose Checkout, fill all required information, and choose Continue.
-- **Expected:** The application blocks checkout while the cart is empty.
-- **Actual:** Checkout reaches an overview with $0.00 totals and an enabled Finish button. No empty order was submitted.
-- **Browsers:** Chromium, Firefox, WebKit.
-- **Evidence (local):** `test-evidence/saucedemo-checkout/empty-cart-checkout.png`
+- **Severity:** High; **business rule:** Cart cannot be empty at checkout.
+- **Steps:** Open an empty cart, choose Checkout, enter valid information, and choose Continue.
+- **Expected:** The application blocks checkout with no items.
+- **Actual:** The overview shows $0.00 totals and an enabled Finish button. No order was submitted.
+- **Evidence:** `test-evidence/saucedemo-checkout/empty-cart-checkout.png`
 
-### QA-04 — Overview Cancel does not consistently return to the cart
+### QA-04 — Overview Cancel returns to Products
 
-- **Severity:** Medium
-- **Acceptance criterion / business rule:** AC3; users can cancel and return to the cart.
-- **Steps:** Proceed to Checkout: Overview and choose Cancel.
-- **Expected:** The cart is shown with its items preserved.
-- **Actual:** Chromium and Firefox return to Products (items remain in the cart); WebKit returns to the cart.
-- **Evidence (local):** `test-evidence/saucedemo-checkout/overview-cancel.png`
+- **Severity:** Medium; **acceptance criterion/business rule:** AC3; cancel returns to the cart.
+- **Steps:** Reach Checkout: Overview and choose Cancel.
+- **Expected:** Return to the cart with its items.
+- **Actual:** Returns to Products; cart contents remain.
+- **Evidence:** `test-evidence/saucedemo-checkout/overview-cancel.png`
 
-### QA-05 — WebKit does not show the required First Name error
+## Coverage and recommendation
 
-- **Severity:** Medium
-- **Acceptance criterion:** AC2
-- **Steps:** In WebKit, proceed to checkout information with an item in the cart, leave all fields blank, and choose Continue.
-- **Expected:** Remain on checkout information and show `Error: First Name is required`.
-- **Actual:** The browser returns to Products without showing the expected validation message.
-- **Browsers:** Reproduced in WebKit automation; Chromium and Firefox passed this check.
-- **Evidence (local):** `test-evidence/saucedemo-checkout/webkit-required-name.png`
+| Acceptance criterion | Chromium coverage | Result |
+| --- | --- | --- |
+| AC1 — Cart review | Cart contents and calculated total | Partial: cart total missing |
+| AC2 — Required checkout information | First, last, and postal-code validations | Pass |
+| AC3 — Order overview | Summary, totals, and cancellation | Partial: Cancel destination is wrong |
+| AC4 — Order completion | Confirmation and cart clearing | Pass |
+| AC5 — Invalid data | Special-character validation | Fail: invalid values accepted |
 
-### QA-06 — Checkout fields clear on browser Back (observation)
-
-- **Severity:** Low; robustness observation, not an explicit acceptance criterion.
-- **Steps:** Enter valid checkout details, continue to the overview, then use browser Back.
-- **Expected:** The updated test plan requires navigation to the information page and cart preservation; retaining field values is not specified.
-- **Actual:** In the current Chromium manual and automated checks, the information page returns with fields blank while cart contents remain. Earlier cross-browser runs also observed cleared values in Firefox.
-- **Browsers:** Chromium (current manual and automated rerun); Firefox (earlier run).
-- **Evidence (local):** `test-evidence/saucedemo-checkout/firefox-back-navigation.png`
-
-## 5. Acceptance-criteria coverage
-
-| Criterion | Manual coverage | Automated coverage | Status |
-| --- | --- | --- | --- |
-| AC1 — Cart review | Item details, navigation, and total checked | Cart details and total asserted | Partial: total missing on cart |
-| AC2 — Required checkout information | All required fields exercised | First, last, and postal validations tested | Partial: WebKit first-name flow fails |
-| AC3 — Order overview | Summary, payment/shipping, totals, cancellation checked | Summary, totals, and Cancel tested | Partial: Cancel destination varies by browser |
-| AC4 — Order completion | Confirmation, Back Home, and cart clearing checked | Confirmation and cart clearing tested | Pass |
-| AC5 — Invalid data | Special characters tested | Invalid input asserted in all projects | Fail: invalid values accepted |
-
-Business-rule coverage additionally found that logged-out access is blocked and completed orders clear the cart, while an empty cart can proceed to the overview. Mobile layout was checked at 390 × 844; broader device and assistive-technology coverage remains outstanding.
-
-## 6. Summary and recommendations
-
-The normal two-item checkout and order completion work, but the product does not meet the stated checkout contract. Prioritize blocking empty-cart checkout, validating checkout values, and displaying the cart total. Then make overview cancellation and required-field behavior consistent across browsers. Browser Back clears checkout fields while preserving the cart; this was observed but is not treated as an acceptance-criteria failure.
-
-Re-run the Chromium-only suite after the application fixes. Investigate the HTTP 401 console requests if they persist or affect other assets. The Markdown report and generated Playwright output are kept in separate directories so test runs do not erase the report. Allure and Playwright HTML output remain local and ignored by Git.
+Prioritize blocking empty-cart checkout, validating checkout values, displaying the cart total, and returning to the cart on overview Cancel. Re-run `npm test` after fixes.
