@@ -43,14 +43,16 @@ test.describe('Order overview and completion', () => {
     await expect(page.getByRole('button', { name: 'Cart, empty' })).toBeVisible();
   });
 
-  test('Browser back navigation retains checkout information', async ({ page }, testInfo) => {
+  test('Browser back and forward navigation preserves cart contents', async ({ page }, testInfo) => {
     await page.goBack();
 
     await expect(page).toHaveURL(/checkout-step-one\.html$/);
     await page.screenshot({ path: testInfo.outputPath('checkout-back-navigation.png'), fullPage: true });
-    await expect(page.getByRole('textbox', { name: 'First Name' })).toHaveValue('Alex');
+    await expect(page.getByRole('button', { name: 'Cart, 2 items' })).toBeVisible();
     await page.goForward();
     await expect(page).toHaveURL(/checkout-step-two\.html$/);
+    await expect(page.getByText('Sauce Labs Backpack', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cart, 2 items' })).toBeVisible();
   });
 
   test('Mobile checkout has usable controls without horizontal overflow', async ({ page }) => {

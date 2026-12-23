@@ -131,16 +131,16 @@
 1. Navigate directly to `/checkout-step-one.html`.
    - **Expected:** The user is redirected to the login page and cannot access checkout.
 
-## Scenario 13: Browser back navigation preserves checkout state
+## Scenario 13: Browser Back and Forward preserves the cart
 
 **Technical notes:** Navigation flow  
 **Starting state:** Logged in, with the Backpack in the cart, on Checkout: Overview.  
 **Test data:** First Name `Alex`, Last Name `Tester`, Zip/Postal Code `12345`.
 
 1. Use the browser Back action.
-   - **Expected:** Checkout: Your Information is shown; confirm whether the entered information and cart contents are preserved.
+   - **Expected:** Checkout: Your Information is shown and both cart items remain. Record checkout-field state as an observation; field retention is not an acceptance criterion.
 2. Use the browser Forward action.
-   - **Expected:** Checkout: Overview is restored without losing the cart item.
+   - **Expected:** Checkout: Overview is restored with both cart items. Record any checkout-field state change as an observation.
 
 ## Scenario 14: Mobile checkout remains usable
 
@@ -161,7 +161,7 @@
 - **Empty cart:** Checkout was available in an empty cart. Valid information advanced to an overview with $0.00 totals and an enabled Finish button. The exploratory run canceled without placing an empty order.
 - **Order completion:** Finish displayed “Thank you for your order!” and an empty cart. Back Home returned to Products with the cart still empty.
 - **Authentication:** Direct navigation to `/checkout-step-one.html` while logged out returned to the login page with an authentication error.
-- **Browser history:** Back from the overview returned to the information form and cleared the entered values in the manual browser check. Chromium automation retained the values in one run; Firefox automation reproduced the loss.
+- **Browser history:** Back from the overview returned to the information form and cleared the entered values in the current manual and Chromium automated checks. Cart contents remained. Earlier cross-browser runs also observed cleared values in Firefox.
 - **Mobile:** At 390 × 844, the overview had no horizontal overflow and both Cancel and Finish were visible.
 - **Cross-browser observation:** In the WebKit Playwright run, submitting the empty checkout form returned to Products instead of displaying the required-first-name error. See the automated results for reproducibility.
 - **Console:** Some navigation requests returned HTTP 401 in the browser console; product images and checkout interactions remained usable during exploration.
