@@ -44,7 +44,7 @@ Some browser-console requests returned HTTP 401 during exploration. Product imag
 
 ## 3. Automated test results
 
-Test files are in `tests/saucedemo-checkout/`. Each test uses an isolated Playwright page and stable role-based locators where available. The destination repository already contained separate checkout specs that were not present in this workspace; the counts below cover the 14 scenarios generated and run for this workflow, not those pre-existing remote tests.
+Test files are in `tests/saucedemo-checkout/`. Each test uses an isolated Playwright page and stable role-based locators where available. These are the 14 scenarios generated and run for this workflow and form the automated suite included in this repository.
 
 ### Initial run and healing
 
@@ -132,7 +132,7 @@ These QA identifiers are local report identifiers; no issue tracker entries were
 - **Steps:** Enter valid checkout details, continue to the overview, then use browser Back.
 - **Expected:** The test plan checks that entered information is retained.
 - **Actual:** Firefox returns to the information page with First Name blank. Chromium automation retained the value; the interactive browser check also showed blank fields.
-- **Browsers:** Reproduced in Firefox automation; behavior differed in Chromium automation.
+- **Browsers:** Reproduced in Firefox automation; behavior differed by browser and execution method.
 - **Evidence (local):** `test-evidence/saucedemo-checkout/firefox-back-navigation.png`
 
 ## 5. Acceptance-criteria coverage
@@ -151,4 +151,4 @@ Business-rule coverage additionally found that logged-out access is blocked and 
 
 The normal two-item checkout and order completion work, but the product does not meet the stated checkout contract. Prioritize blocking empty-cart checkout, validating checkout values, and displaying the cart total. Then make overview cancellation and required-field behavior consistent across browsers. Investigate browser Back form-state behavior separately because results differed by browser and execution method.
 
-Re-run the full 42-case matrix after the application fixes. Investigate the HTTP 401 console requests if they persist or affect other assets. Generated Playwright output remains in the ignored `test-results/` directory. No remote commit was made because the GitHub update was denied. The hard-coded access credential in `.vscode/mcp.json` is ignored by the local `.gitignore`; revoke and rotate it. The screenshot PNGs remain local.
+Re-run the full 42-case matrix after the application fixes. Investigate the HTTP 401 console requests if they persist or affect other assets. Generated Playwright output remains in the ignored `test-results/` directory. The QA files were published without screenshot binaries; screenshots remain local.
