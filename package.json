@@ -3,13 +3,20 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "node scripts/run-chromium-tests.js",
+    "test:chromium": "node scripts/run-chromium-tests.js",
+    "report:allure": "allure generate ./allure-results --clean -o ./allure-report",
+    "report:allure:open": "allure open ./allure-report"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "@types/node": "^26.6.12"
+    "@types/node": "^26.6.12",
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.16.0"
   }
 }

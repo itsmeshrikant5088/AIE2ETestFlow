@@ -1,16 +1,22 @@
 # SCRUM-101 Checkout Test Execution Report
 
 **Application:** [SauceDemo](https://www.saucedemo.com)  
-**Execution date:** 2026-12-23  
+**Original execution date:** 2026-12-23  
 **Automation:** Playwright 1.66.1  
-**Browsers:** Chromium, Firefox, WebKit  
-**Account:** `standard_user` with the demo password specified in the user story
+**Original browsers:** Chromium, Firefox, WebKit  
+**Current configuration:** Chromium only; Allure reporting
+
+## Latest Chromium-only run
+
+The latest run executed all 14 checkout tests in Chromium: **10 passed and 4 failed**. The failures are application behavior gaps: the cart total is missing, an empty cart can proceed to the overview, invalid characters are accepted, and Cancel from the overview returns to Products.
+
+The run generated the Allure HTML report at `allure-report/index.html`. The report and Playwright run output are generated locally and excluded from Git.
 
 ## 1. Executive summary
 
-The 14 planned scenarios were exercised manually and automated in all three configured browsers (42 automated executions). The checkout happy path, order confirmation, required-field messages in Chromium and Firefox, and mobile layout worked. The workflow is **FAIL** against the story because multiple acceptance criteria and business rules are not met.
+The original 14 planned scenarios were explored manually and automated in all three configured browsers (42 automated executions). The checkout happy path, order confirmation, required-field messages in Chromium and Firefox, and mobile layout worked. The workflow is **FAIL** against the story because multiple acceptance criteria and business rules are not met.
 
-| Measure | Result |
+| Measure | Original cross-browser result |
 | --- | ---: |
 | Planned scenarios | 14 |
 | Manual scenarios explored | 14 |
@@ -44,15 +50,15 @@ Some browser-console requests returned HTTP 401 during exploration. Product imag
 
 ## 3. Automated test results
 
-Test files are in `tests/saucedemo-checkout/`. Each test uses an isolated Playwright page and stable role-based locators where available. These are the 14 scenarios generated and run for this workflow and form the automated suite included in this repository.
+Test files are in `tests/saucedemo-checkout/`. Each test uses an isolated Playwright page and stable role-based locators where available. The current default command runs these 14 checkout scenarios in Chromium only.
 
 ### Initial run and healing
 
 The first Chromium run had **9 passed and 5 failed**. Four failures exposed application behavior gaps; the fifth was a test setup error caused by a missing helper import in the authentication test. The import was corrected, and the authentication test then passed in a targeted Chromium run. No application behavior failures were changed to passing expectations.
 
-The final complete matrix ran all 14 tests in Chromium, Firefox, and WebKit: **29 passed, 13 failed, 0 flaky**. Failure cases were re-run to confirm the WebKit required-name and Firefox Back-navigation observations. A follow-up review also prompted the empty-cart test to accept either an early block or a block before the overview; the application still advanced to the overview in all three browsers.
+The original complete matrix ran all 14 tests in Chromium, Firefox, and WebKit: **29 passed, 13 failed, 0 flaky**. Failure cases were re-run to confirm the WebKit required-name and Firefox Back-navigation observations. A follow-up review also prompted the empty-cart test to accept either an early block or a block before the overview; the application still advanced to the overview in all three browsers.
 
-### Suite totals
+### Original suite totals
 
 | Suite | Passed | Failed | Main failure |
 | --- | ---: | ---: | --- |
@@ -61,7 +67,7 @@ The final complete matrix ran all 14 tests in Chromium, Firefox, and WebKit: **2
 | Order overview and completion | 12 | 3 | Overview Cancel destination in Chromium and Firefox |
 | **Total** | **29** | **13** | |
 
-### Browser totals
+### Original browser totals
 
 | Project | Passed | Failed |
 | --- | ---: | ---: |
@@ -69,9 +75,9 @@ The final complete matrix ran all 14 tests in Chromium, Firefox, and WebKit: **2
 | Firefox | 9 | 5 |
 | WebKit | 10 | 4 |
 
-The required Last Name and Postal Code validations, valid overview totals, confirmation/cart clearing, information-page cancellation, authentication redirect, and mobile layout passed across the configured projects. The WebKit empty-first-name test instead returned to Products rather than showing the required-field error. Firefox also lost checkout form values when navigating Back from the overview. The overview Cancel test returned to Products in Chromium and Firefox; WebKit returned to the cart.
+The required Last Name and Postal Code validations, valid overview totals, confirmation/cart clearing, information-page cancellation, authentication redirect, and mobile layout passed across the original configured projects. The WebKit empty-first-name test instead returned to Products rather than showing the required-field error. Firefox also lost checkout form values when navigating Back from the overview. The overview Cancel test returned to Products in Chromium and Firefox; WebKit returned to the cart.
 
-Screenshots from the failing and successful states are preserved locally under `test-evidence/saucedemo-checkout/`. They are not present in the destination repository.
+Screenshots from the original run are preserved locally under `test-evidence/saucedemo-checkout/`. They are not present in the destination repository.
 
 ## 4. Defects log
 
@@ -151,4 +157,4 @@ Business-rule coverage additionally found that logged-out access is blocked and 
 
 The normal two-item checkout and order completion work, but the product does not meet the stated checkout contract. Prioritize blocking empty-cart checkout, validating checkout values, and displaying the cart total. Then make overview cancellation and required-field behavior consistent across browsers. Investigate browser Back form-state behavior separately because results differed by browser and execution method.
 
-Re-run the full 42-case matrix after the application fixes. Investigate the HTTP 401 console requests if they persist or affect other assets. Generated Playwright output remains in the ignored `test-results/` directory. The QA files were published without screenshot binaries; screenshots remain local.
+Re-run the Chromium-only suite after the application fixes. Investigate the HTTP 401 console requests if they persist or affect other assets. The Markdown report and generated Playwright output are kept in separate directories so test runs do not erase the report. Allure and Playwright HTML output remain local and ignored by Git.

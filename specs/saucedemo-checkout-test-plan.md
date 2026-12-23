@@ -4,7 +4,7 @@
 
 - **Application:** https://www.saucedemo.com
 - **Test account:** `standard_user` / `secret_sauce`
-- **Browsers:** Chromium, Firefox, and WebKit (Playwright projects)
+- **Browsers:** Chromium only in the current Playwright configuration; other browsers require a separate request.
 - **Responsive coverage:** Repeat the core checkout flow at a mobile viewport.
 - **Starting state:** Each scenario starts in a fresh browser context, logs in, and adds only the products specified in that scenario. Reset app state or create a new context between scenarios.
 - **Reliable locators:** Prefer accessible roles and names, such as `getByRole('button', { name: 'Checkout' })`, `getByRole('textbox', { name: 'First Name' })`, and product-specific button names. Avoid positional selectors.
